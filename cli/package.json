@@ -28,11 +28,11 @@
     "prepack": "bun run build"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.8",
+    "@biomejs/biome": "^2.6.9",
     "@starbridge/protocol": "workspace:*",
     "@starbridge/server": "workspace:*",
     "@types/bun": "^1.4.5",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/pngjs": "^6.0.5",
     "jpeg-js": "^0.4.4",
     "jsqr": "^1.4.0",
