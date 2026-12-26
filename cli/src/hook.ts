@@ -142,6 +142,15 @@ export async function hookPermission(
       return await racePicker(ctx, outer, hook, opts.wait);
     if (!permissionsEnabled(ctx)) return 0;
     const agent = agentName(opts.agent);
+    // T3 Code settles a full-access thread's prompts itself: it refuses the removals Claude Code
+    // still asks about, and tells the hook nothing, so a card would wait for an answer nobody uses
+    // (#2393). A prompt from an `ask` rule shows in T3 only.
+    if (
+      agent === "claude-code" &&
+      ctx.env.CLAUDE_CODE_ENTRYPOINT === "t3-code" &&
+      hook.permission_mode === "bypassPermissions"
+    )
+      return 0;
     // Claude Code tells the hook nothing when the keyboard allows the call; the call starting
     // settles the prompt as SIGTERM does, rather than PostToolUse once it ends.
     const command = (hook.tool_input as { command?: unknown } | undefined)?.command;

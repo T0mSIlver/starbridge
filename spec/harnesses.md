@@ -476,6 +476,9 @@ the Cursor IDE, which this machine does not run.
   for `addRules` and `addDirectories` suggestions whose rules fit in full; a `setMode` suggestion
   changes more than the call, so it stays at the keyboard. A deny with no message tells the agent
   the owner denied it.
+  In a T3 Code thread with Full access the hook posts nothing (#2393): T3 refuses at once the
+  removals Claude Code still asks about, and no signal tells the hook, so each card waited for an
+  answer nobody used. The cost: a prompt from an `ask` rule shows there in T3 only.
 - **Codex** (#950), through the Starbridge Codex plugin's `PermissionRequest` hook (600 s), whose
   output schema is Claude Code's. Codex runs the hook before its own dialog and opens the dialog
   only once the hook returns without a decision, so the two cannot race. The hook hands over to
