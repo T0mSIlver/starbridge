@@ -53,7 +53,8 @@ even after it finished.
 when Claude Code does.
 
 Only prompts Claude Code still shows reach your devices: in auto mode, its default, it settles
-most calls itself.
+most calls itself. T3 Code threads in Full access send none, since T3 Code answers those prompts
+itself.
 
 **Claude desktop over SSH.** When Claude desktop runs a session on another machine, it gives that
 session its own computer's plugins, without their hooks, in place of that machine's. Setup on a

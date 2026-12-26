@@ -517,6 +517,29 @@ test("the Claude Code plugin's hooks step aside when cursor-agent runs them (#95
   expect(await open.out).toBe(0);
 });
 
+test("a full-access T3 Code thread's prompts, which T3 answers itself, reach no device", async () => {
+  const ctx = await machine(false);
+  const asked = (mode: string) =>
+    JSON.stringify({ ...JSON.parse(request()), permission_mode: mode });
+  ctx.env.CLAUDE_CODE_ENTRYPOINT = "t3-code";
+  expect(
+    await hookPermission(ctx, asked("bypassPermissions"), { agent: "claude-code", wait: "1s" }),
+  ).toBe(0);
+  expect(ctx.lines).toEqual([]);
+  expect(await server.opened("permission")).toEqual([]);
+  // T3's supervised threads, and full access outside T3, still ask the devices.
+  for (const [entrypoint, mode] of [
+    ["t3-code", "default"],
+    ["cli", "bypassPermissions"],
+  ] as const) {
+    ctx.env.CLAUDE_CODE_ENTRYPOINT = entrypoint;
+    const { out, permission } = await ask(ctx, asked(mode));
+    await server.answerPermission(permission.id, { behavior: "deny", scope: "once" });
+    expect(await out).toBe(0);
+  }
+  expect(await server.opened("permission")).toHaveLength(2);
+});
+
 test("while disabled the hooks post nothing and print nothing", async () => {
   const ctx = await machine();
   expect(await run(["config", "permissions", "off"], ctx)).toBe(0);
