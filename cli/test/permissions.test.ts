@@ -517,7 +517,7 @@ test("the Claude Code plugin's hooks step aside when cursor-agent runs them (#95
   expect(await open.out).toBe(0);
 });
 
-test("a full-access T3 Code thread's prompts, which T3 answers itself, reach no device", async () => {
+test("a full-access T3 Code thread's prompts, which T3 settles itself, reach no device", async () => {
   const ctx = await machine(false);
   const asked = (mode: string) =>
     JSON.stringify({ ...JSON.parse(request()), permission_mode: mode });

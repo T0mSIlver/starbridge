@@ -142,8 +142,9 @@ export async function hookPermission(
       return await racePicker(ctx, outer, hook, opts.wait);
     if (!permissionsEnabled(ctx)) return 0;
     const agent = agentName(opts.agent);
-    // T3 Code answers a full-access thread's prompts itself: it refuses the removals Claude Code
-    // still asks about, and tells the hook nothing, so a card would wait for an answer nobody uses.
+    // T3 Code settles a full-access thread's prompts itself: it refuses the removals Claude Code
+    // still asks about, and tells the hook nothing, so a card would wait for an answer nobody uses
+    // (#2393). A prompt from an `ask` rule shows in T3 only.
     if (
       agent === "claude-code" &&
       ctx.env.CLAUDE_CODE_ENTRYPOINT === "t3-code" &&
