@@ -41,7 +41,9 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
-    return [{ source: "/v1/:path*", destination: `${server}/v1/:path*` }];
+    // `:path+`, not `:path*`: production's proxy sends only /v1/* to the server, and a bare /v1
+    // proxied from the page's container, where no server listens, answered 500.
+    return [{ source: "/v1/:path+", destination: `${server}/v1/:path+` }];
   },
 };
 

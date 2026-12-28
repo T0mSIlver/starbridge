@@ -219,11 +219,17 @@ test("each step refuses the wrong caller or the wrong order", async () => {
   expect((await s.call("POST", "/v1/joins", { token: phone(acct), body: {} })).status).toBe(409);
   const other = await setupAccount(await makeServer());
   expect((await s.call("GET", `/v1/joins/${j.id}`, { token: other.device.token })).status).toBe(
-    404,
+    401,
   );
   expect((await s.call("GET", "/v1/joins", { token: j.session })).status).toBe(403);
+  // Another account's join answers as one that does not exist, and no session gets a 401 first.
   const stranger = await signIn(s);
-  expect((await s.call("GET", `/v1/joins/${j.id}`, { token: stranger })).status).toBe(404);
+  const missing = (await s.call("GET", "/v1/joins/ABCDEFGH", { token: stranger })).json;
+  for (const method of ["GET", "DELETE"] as const) {
+    const theirs = await s.call(method, `/v1/joins/${j.id}`, { token: stranger });
+    expect([theirs.status, theirs.json]).toEqual([404, missing]);
+    expect((await s.call(method, `/v1/joins/${j.id}`)).status).toBe(401);
+  }
 
   // Reveal before any approver; approve before comparing.
   let r = await s.call("POST", `/v1/joins/${j.id}/reveal`, {

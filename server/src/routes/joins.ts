@@ -74,11 +74,15 @@ function nextVersion(db: Database): number {
   return Math.max(Date.now(), (row.v ?? 0) + 1);
 }
 
+/** One answer for a join that is missing, expired or another's, so none tells them apart. */
+function noSuchJoin(): never {
+  fail(404, "not-found", "no such join request, or it expired");
+}
+
 function load(db: Database, id: string): Row {
-  if (!JOIN_ID.test(id)) fail(404, "not-found");
+  if (!JOIN_ID.test(id)) noSuchJoin();
   const r = db.query("SELECT * FROM joins WHERE id = ?").get(id) as Row | null;
-  if (!r || Date.now() - r.created_at > LIFETIME_MS)
-    fail(404, "not-found", "no such join request, or it expired");
+  if (!r || Date.now() - r.created_at > LIFETIME_MS) noSuchJoin();
   return r;
 }
 
@@ -89,7 +93,7 @@ function party(c: Context<Env>, r: Row): "joiner" | "device" {
     if (caller.session === r.session_hash) return "joiner";
     if (caller.member !== null) return "device";
   }
-  fail(404, "not-found");
+  return noSuchJoin();
 }
 
 function touch(c: Context<Env>, r: Row, set: string, ...args: (string | number | null)[]) {
@@ -193,7 +197,7 @@ joinRoutes.get("/joins", requireCaller("paired-device"), async (c) => {
 });
 
 /** One join, for its joining device or the account's devices; long-polls past `after`. */
-joinRoutes.get("/joins/:id", async (c) => {
+joinRoutes.get("/joins/:id", requireCaller("device"), async (c) => {
   const { db } = c.var;
   const id = c.req.param("id");
   let r = load(db, id);
@@ -291,7 +295,7 @@ joinRoutes.post("/joins/:id/approve", requireCaller("paired-device"), async (c) 
   return c.json({ approved: true });
 });
 
-joinRoutes.delete("/joins/:id", async (c) => {
+joinRoutes.delete("/joins/:id", requireCaller("device"), async (c) => {
   const { db } = c.var;
   const r = load(db, c.req.param("id"));
   party(c, r);
